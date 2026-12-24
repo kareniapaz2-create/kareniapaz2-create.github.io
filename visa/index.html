@@ -130,15 +130,13 @@ function navigate(){
 history.scrollRestoration='manual'
 addEventListener('hashchange',navigate)
 navigate()
-</script><p style="max-width:90%;margin:2em auto;text-align:center;font-size:14px">Para contar visitas e instalaciones usamos un identificador aleatorio en este navegador. Las estadísticas no incluyen tu nombre ni tus mensajes.</p><script>
+</script><script>
 let promptEvent;
 const install=document.querySelector('#install'),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone
 if(standalone)install.hidden=true
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e})
 install.onclick=async()=>{if(promptEvent){await promptEvent.prompt();promptEvent=null}else document.querySelector('#help').hidden=false}
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})
-let visitor=crypto.randomUUID()
-try{visitor=localStorage.visitor||visitor;localStorage.visitor=visitor}catch{}
 function metric(event){if(!/github\.io$/.test(location.hostname))return;const go=()=>{try{window.goatcounter.count({path:'visa-'+event,title:'Visa: '+event,event:true})}catch(e){}};if(window.goatcounter&&window.goatcounter.count)go();else addEventListener('load',()=>setTimeout(go,800))}
 metric(standalone?'launch':'visit')
 addEventListener('appinstalled',()=>{metric('install');install.hidden=true})
