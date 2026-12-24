@@ -37,7 +37,7 @@ main article,main form{margin:0}main a.next{margin-top:24px;background:#041a39}
 <a class="secondary" href="#contact">Consultar por WhatsApp</a>
 </nav>
 <section class="setup"><button id="install">Instalar en mi teléfono ↓</button>
-<p hidden id="help">Abre el enlace fuera de WhatsApp. En Android, elige «Instalar aplicación» en el menú ⋮ de Chrome. En iPhone, pulsa Compartir en Safari y elige «Añadir a pantalla de inicio».</p></section>
+<p hidden id="help">Abre el enlace fuera de WhatsApp. En Android, elige «Instalar aplicación» en el menú ⋮ de Chrome. En iPhone, pulsa Compartir en Safari y elige «Añadir a pantalla de inicio».</p></section><section id="duena" hidden style="max-width:400px;width:90%;margin:14px auto;background:#0b2348;border:1px solid #dcb56a66;border-radius:14px;padding:14px;color:#fff;text-align:left"><b style="color:#ffda91">📊 Tus números (solo tú los ves)</b><div id="dgrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:10px 0"></div><button type="button" id="dRefresh" style="background:#ffda91;color:#111;padding:10px;margin-top:4px">Actualizar</button><button type="button" id="dSalir" style="background:none;color:#ffda91;padding:8px;font-weight:500">Ocultar panel</button></section>
 </section></header><main hidden><a href="#menu" class="back">← Volver al menú</a><article id="price"><h2>Costos del trámite</h2><div>Honorarios del abogado <b>$800</b></div><div>Legalización de documentos en la embajada <b>$136</b></div><div>Total<strong>$936 USD</strong></div>
 <section id="fees"><h3>¿Qué cubren los $800?</h3>
 <p>El abogado te representa legalmente en Panamá de principio a fin. Prepara tu expediente, gestiona el aval bancario, presenta tu solicitud ante Migración y da seguimiento a tu caso hasta que se resuelva.</p>
@@ -108,6 +108,7 @@ form.onsubmit=e=>{
  const draft=message+(job.value?' '+'Situación laboral: '+job.selectedOptions[0].text+'.':'');
  $('#preview').textContent=draft;
  $('footer a').href='https://wa.me/'+destination+'?text='+encodeURIComponent(draft);
+ $('footer a').onclick=()=>metric(start?'whatsapp-iniciar':'whatsapp-pregunta');
  result.hidden=false;result.scrollIntoView({block:'nearest'});
 };
 function navigate(){
@@ -142,4 +143,17 @@ metric(standalone?'launch':'visit')
 addEventListener('appinstalled',()=>{metric('install');install.hidden=true})
 </script>
 <script data-goatcounter="https://comprandoenpanama.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+const GC='https://comprandoenpanama.goatcounter.com';let toques=0,tq;
+function esDuena(){try{return localStorage.getItem('visa-duena')==='1'}catch(e){return false}}
+function cnt(path){return fetch(GC+'/counter/'+encodeURIComponent(path)+'.json').then(r=>r.ok?r.json():{count:'0'}).then(j=>parseInt(String(j.count_unique||j.count||'0').replace(/[^0-9]/g,''),10)||0).catch(()=>null)}
+function panelDuena(){const d=document.querySelector('#duena');if(!esDuena()){d.hidden=true;return}d.hidden=false;const g=document.querySelector('#dgrid');g.innerHTML='<span style="grid-column:1/-1">Cargando…</span>';
+ const items=[['/visa','👥 Personas que la abrieron'],['visa-install','📲 La instalaron'],['visa-launch','🔁 La abren desde el ícono'],['visa-whatsapp-iniciar','✅ Escribieron para iniciar'],['visa-whatsapp-pregunta','💬 Escribieron con una pregunta']];
+ Promise.all(items.map(i=>cnt(i[0]))).then(v=>{if(v.every(x=>x===null)){g.innerHTML='<span style="grid-column:1/-1">Sin conexión. Toca Actualizar cuando tengas internet.</span>';return}
+ g.innerHTML=items.map((i,k)=>'<p style="margin:0;background:#ffffff12;border-radius:10px;padding:8px;color:#fff"><b style="display:block;font-size:24px;color:#ffda91">'+(v[k]===null?'—':v[k].toLocaleString('es'))+'</b><span style="font-size:13px">'+i[1]+'</span></p>').join('')})}
+document.querySelector('header img').addEventListener('click',()=>{toques++;clearTimeout(tq);tq=setTimeout(()=>toques=0,2500);if(toques>=5){toques=0;try{localStorage.setItem('visa-duena','1')}catch(e){}panelDuena()}});
+document.querySelector('#dRefresh').onclick=panelDuena;
+document.querySelector('#dSalir').onclick=()=>{try{localStorage.removeItem('visa-duena')}catch(e){}panelDuena()};
+panelDuena();
+</script>
 </html>

@@ -1,5 +1,5 @@
 // Visa con Karenia — funciona sin internet y se actualiza sola cuando hay conexión
-const CACHE="visa-v1";
+const CACHE="visa-v2";
 const BASE=["./","./index.html","./manifest.json","./portada.jpg","./icono-192.png","./icono-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("visa-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
